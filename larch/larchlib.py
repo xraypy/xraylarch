@@ -414,9 +414,8 @@ def save_workdir(conffile):
 
     try:
         w_file = Path(user_larchdir, conffile).absolute()
-        fh = open(w_file, 'w', encoding=sys.getdefaultencoding())
-        fh.write("%s\n" % get_cwd())
-        fh.close()
+        with open(w_file, 'w', encoding=sys.getdefaultencoding()) as fh:
+            fh.write("%s\n" % get_cwd())
     except:
         pass
 
