@@ -398,7 +398,8 @@ def read_workdir(conffile):
     try:
         w_file = Path(user_larchdir, conffile).absolute()
         if w_file.exists():
-            line = open(w_file, 'r').readlines()
+            with open(w_file, 'r') as fh:
+                line = fh.readlines()
             workdir = line[0][:-1]
             os.chdir(workdir)
     except:
