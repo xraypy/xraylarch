@@ -73,7 +73,7 @@ def mainQtApp(options):
 
 
 def main(argv):
-    """Main function to launch sloth-daxs as an Application
+    """Main function to launch the RIXS viewer as an Application
 
     Parameters
     ----------

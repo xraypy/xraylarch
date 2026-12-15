@@ -910,16 +910,12 @@ class DataSourceSpecH5(object):
         ax_label = ax_name or self.get_scan_axis()
         ax_data = self.get_array(ax_label)
         if to_energy is not None:
-            try:
-                from sloth.utils.bragg import ang2kev
-            except ImportError:
+            from larch.utils.physical_constants import PLANCK_HC
 
-                def ang2kev(theta, d):
-                    from larch.utils.physical_constants import PLANCK_HC
-
-                    theta = np.deg2rad(theta)
-                    wlen = 2 * d * np.sin(theta)
-                    return (PLANCK_HC / wlen) / 1000.0
+            def ang2kev(theta, d):
+                theta = np.deg2rad(theta)
+                wlen = 2 * d * np.sin(theta)
+                return (PLANCK_HC / wlen) / 1000.0
 
             bragg_ax = to_energy["bragg_ax"]
             bragg_ax_type = to_energy["bragg_ax_type"]

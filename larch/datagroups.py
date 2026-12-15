@@ -98,11 +98,10 @@ def test_datagroups():
         # v.appendFile(ft)
         # v.setMinimumSize(1280, 800)
         # v.show()
-        from sloth.gui.hdf5.view import TreeViewWidget
+        from silx.gui.hdf5 import Hdf5TreeView
 
-        v = TreeViewWidget()
-        # v.model().appendFile(t._fname_out)
-        v.model().insertH5pyObject(t)
+        v = Hdf5TreeView()
+        v.findHdf5TreeModel().insertH5pyObject(t)
         v.show()
         input("Press ENTER to close the view window...")
 
