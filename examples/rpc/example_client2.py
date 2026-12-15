@@ -1,7 +1,7 @@
 
 import os
 
-from six.moves.xmlrpc_client import ServerProxy
+from xmlrpc.client import ServerProxy
 lserve = ServerProxy('http://localhost:4966')
 
 # print lserve.system.listMethods()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-from six.moves.xmlrpc_client import ServerProxy
+from xmlrpc.client import ServerProxy
 
 import time
 import json
