@@ -18,7 +18,6 @@ __version__ = "2024.2"
 import os
 import copy
 import datetime
-import six
 import collections
 import numpy as np
 import h5py
@@ -179,7 +178,7 @@ def update_nested(d, u):
 
     From: https://stackoverflow.com/questions/3232943/update-value-of-a-nested-dictionary-of-varying-depth
     """
-    for k, v in six.iteritems(u):
+    for k, v in u.items():
         dv = d.get(k, {})
         if not isinstance(dv, collectionsAbc.Mapping):
             d[k] = v
