@@ -18,7 +18,7 @@ __version__ = "2024.2"
 import os
 import copy
 import datetime
-import collections
+from collections.abc import Mapping
 import numpy as np
 import h5py
 from silx.io.utils import open as silx_open
@@ -32,12 +32,6 @@ from larch import Group
 from larch.utils.strutils import bytes2str
 from larch.math.normalization import norm1D
 from larch.math.deglitch import remove_spikes_medfilt1d
-
-#: Python 3.8+ compatibility
-try:
-    collectionsAbc = collections.abc
-except Exception:
-    collectionsAbc = collections
 
 # UTILITIES (the class is below!)
 
@@ -180,9 +174,9 @@ def update_nested(d, u):
     """
     for k, v in u.items():
         dv = d.get(k, {})
-        if not isinstance(dv, collectionsAbc.Mapping):
+        if not isinstance(dv, Mapping):
             d[k] = v
-        elif isinstance(v, collectionsAbc.Mapping):
+        elif isinstance(v, Mapping):
             d[k] = update_nested(dv, v)
         else:
             d[k] = v
