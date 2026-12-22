@@ -8,13 +8,13 @@ import numpy
 from functools import partial
 from larch.utils import fixName
 from larch import Group as larchGroup
-import scipy.io.netcdf
+import scipy.io
 
 def netcdf_group(fname, **kws):
     """open a NetCDF file and map the variables in it to larch groups
     g = netcdf_group('tmp.nc')
     """
-    finp = scipy.io.netcdf.netcdf_file(fname, mode='r')
+    finp = scipy.io.netcdf_file(fname, mode='r')
     group = larchGroup()
     for k, v in finp.variables.items():
         setattr(group, k, v.data)
@@ -23,9 +23,9 @@ def netcdf_group(fname, **kws):
 
 def netcdf_file(fname, mode='r'):
     """open and return a raw NetCDF file, equvialent to
-    scipy.io.netcdf.netcdf_file(fname, mode=mode)
+    scipy.io.netcdf_file(fname, mode=mode)
     """
-    return scipy.io.netcdf.netcdf_file(fname, mode=mode)
+    return scipy.io.netcdf_file(fname, mode=mode)
 
 def h5file(fname, mode='r'):
     """open and return a raw HDF5 file, equvialent to
