@@ -1235,7 +1235,7 @@ class FitSpectraFrame(wx.Frame):
         script.append("{XRFGROUP}.workmca.xrf_init = _xrfmodel.calc_spectrum({XRFGROUP}.workmca.energy)")
         script = '\n'.join(script)
         self.model_script = script.format(group=self.mcagroup, XRFGROUP=XRFGROUP)
-        self._larch.eval("###=======\###====")
+        self._larch.eval("###=======\n###====")
         self._larch.eval(self.model_script)
 
         cmds = []
