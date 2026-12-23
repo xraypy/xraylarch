@@ -35,9 +35,6 @@ class RixsAppWindow(qt.QMainWindow):
             self.setWindowTitle('RIXS_VIEW')
 
             # TODO: Add icon to the application
-            #ico = qt.QIcon(os.path.join(_resourcesPath, "logo",
-            #                            "xraysloth_logo_04.svg"))
-            #self.setWindowIcon(ico)
 
         #: IPython kernel status
         self._with_ipykernel = with_ipykernel

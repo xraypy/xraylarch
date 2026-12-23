@@ -64,9 +64,8 @@ class Plot2D(silxPlot2D):
                 continue
             if len(polygons) > 1:
                 if (plot_method == 'curve_max'):
-                    from sloth.utils.arrays import imax
                     lengths = [len(x) for x in polygons]
-                    polygons = [polygons[imax(lengths)]]
+                    polygons = [polygons[int(np.argmax(lengths))]]
                 elif (plot_method == 'curve_merge') or (plot_method == 'scatter'):
                     polygons = [np.concatenate(polygons, axis=0)]
                 else:
