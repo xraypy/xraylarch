@@ -59,8 +59,8 @@ def _read_raw_athena(filename):
     if text is None:
         # try plain text file
         try:
-            fh = open(filename, 'r')
-            text = bytes2str(fh.read())
+            with open(filename, 'r') as fh:
+                text = bytes2str(fh.read())
         except Exception:
             errtype, errval, errtb = sys.exc_info()
             text = None
