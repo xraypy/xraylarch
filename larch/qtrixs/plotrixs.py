@@ -11,6 +11,7 @@ from silx.gui.plot.tools.roi import RegionOfInterestManager
 from silx.gui.plot.tools.roi import RegionOfInterestTableWidget
 # from silx.gui.plot.items.roi import RectangleROI
 from silx.gui.plot.items import LineMixIn, SymbolMixIn
+from larch.io.rixsdata import RixsData
 from larch.utils.logging import getLogger
 from larch.qtlib.plotarea import PlotArea, MdiSubWindow
 from larch.qtlib.plot1D import Plot1D
@@ -18,6 +19,7 @@ from larch.qtlib.plot2D import Plot2D
 from .profiletoolbar import (_DEFAULT_OVERLAY_COLORS, RixsProfileToolBar)
 from .view import RixsListView
 from .model import RixsListModel
+from .items import (ENE_ET_LABEL, ENE_IN_LABEL, ENE_OUT_LABEL, getRixsTitle)
 
 _logger = getLogger("larch.qtrixs.plotrixs")
 
@@ -240,37 +242,19 @@ class RixsMainWindow(qt.QMainWindow):
         # self.addDockWidget(qt.Qt.BottomDockWidgetArea, self._dockCurInfos)
         # self._dockCurInfos.setWidget(self._tabCurInfos)
 
-    def _plot_rixs(self, rd, pw):
-        """Plot rixs full plane"""
+    def _plot_rixs(self, rd: RixsData, pw: RixsPlot2D) -> None:
+        """Plot rixs plane (full or cropped, see RixsData.crop)"""
         pw.addImage(rd.rixs_map, x=rd.ene_in, y=rd.ene_out,
-                    title=rd.sample_name,
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_out_label)
+                    title=getRixsTitle(rd),
+                    xlabel=ENE_IN_LABEL,
+                    ylabel=ENE_OUT_LABEL)
 
-    def _plot_rixs_et(self, rd, pw):
-        """Plot rixs_et full plane"""
+    def _plot_rixs_et(self, rd: RixsData, pw: RixsPlot2D) -> None:
+        """Plot rixs_et plane (full or cropped, see RixsData.crop)"""
         pw.addImage(rd.rixs_et_map, x=rd.ene_in, y=rd.ene_et,
-                    title=rd.sample_name,
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_et_label)
-
-    def _plot_rixs_crop(self, rd, pw):
-        """Plot rixs_et crop_area plane"""
-        _title = f"{rd.sample_name} [CROP: {rd._crop_area}]"
-        pw.addImage(rd.rixs_map_crop, x=rd.ene_in_crop, y=rd.ene_out_crop,
-                    title=_title,
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_out_label)
-
-    def _plot_rixs_et_crop(self, rd, pw):
-        """Plot rixs_et crop_area plane"""
-        _title = f"{rd.sample_name} [CROP: {rd._crop_area}]"
-        pw.addImage(rd.rixs_et_map_crop,
-                    x=rd.ene_in_crop,
-                    y=rd.ene_et_crop,
-                    title=_title,
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_et_label)
+                    title=getRixsTitle(rd),
+                    xlabel=ENE_IN_LABEL,
+                    ylabel=ENE_ET_LABEL)
 
     def plot(self, dataIndex, plotIndex,
              crop=False, rixs_et=False,
@@ -283,16 +267,10 @@ class RixsMainWindow(qt.QMainWindow):
         pw.reset()
         if type(crop) is tuple:
             rd.crop(crop)
-        if crop:
-            if rixs_et:
-                self._plot_rixs_et_crop(rd, pw)
-            else:
-                self._plot_rixs_crop(rd, pw)
+        if rixs_et:
+            self._plot_rixs_et(rd, pw)
         else:
-            if rixs_et:
-                self._plot_rixs_et(rd, pw)
-            else:
-                self._plot_rixs(rd, pw)
+            self._plot_rixs(rd, pw)
         pw.addContours(nlevels)
 
     def getData(self, index):

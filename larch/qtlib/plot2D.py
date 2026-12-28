@@ -64,9 +64,8 @@ class Plot2D(silxPlot2D):
                 continue
             if len(polygons) > 1:
                 if (plot_method == 'curve_max'):
-                    from sloth.utils.arrays import imax
                     lengths = [len(x) for x in polygons]
-                    polygons = [polygons[imax(lengths)]]
+                    polygons = [polygons[int(np.argmax(lengths))]]
                 elif (plot_method == 'curve_merge') or (plot_method == 'scatter'):
                     polygons = [np.concatenate(polygons, axis=0)]
                 else:
@@ -144,7 +143,7 @@ class Plot2D(silxPlot2D):
                 self._ms = None
         else:
             self._ms = None
-        imgmin, imgmax = image.min(), image.max()
+        imgmin, imgmax = np.nanmin(image), np.nanmax(image)
         delta = (imgmax - imgmin) / nlevels
         values = np.arange(imgmin, imgmax, delta)
         self._drawContours(values, **draw_kwars)
@@ -204,9 +203,9 @@ class Plot2D(silxPlot2D):
             self._ylabel = ylabel
             self.setGraphYLabel(ylabel)
         if (vmin is None):
-            vmin = self._image.min()
+            vmin = np.nanmin(self._image)
         if (vmax is None):
-            vmax = self._image.max()
+            vmax = np.nanmax(self._image)
         self.getDefaultColormap().setVRange(vmin, vmax)
         return super(Plot2D, self).addImage(data, origin=self._origin,
                                             scale=self._scale,

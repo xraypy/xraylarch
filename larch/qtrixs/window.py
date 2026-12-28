@@ -10,11 +10,36 @@ from larch.utils.logging import getLogger
 from larch.qtlib.console import InternalIPyKernel
 from larch.qtlib.model import HeaderSection
 from larch.qtlib.delegates import ComboBoxDelegate
+from larch.qtlib.plot2D import Plot2D
 
 from .plotrixs import RixsPlotArea
 from .view import RixsTreeView as RixsView
 from .model import RixsTreeModel as RixsModel
 from .items import RixsItem
+
+#: message shown when a console connected to the application starts
+CONSOLE_BANNER: str = """\
+RIXS_VIEW: objects available in this console
+  view   list of the loaded data (left panel)
+  model  data model behind the view
+  plot   plot area
+
+Data (load some files first):
+  items = list(view.rixsItems())     # all the loaded items
+  rd = items[0].rixsData             # RixsData container of the first item
+  rd.ene_in, rd.ene_out, rd.rixs_map # RIXS plane
+  rd.ene_et, rd.rixs_et_map          # energy transfer plane
+
+Plots:
+  items[0].plot(rixs_et=True)        # plot an item; options: crop, rixs_et, nlevels
+  pw = plot.getPlotWindow(1)         # plot window by its number (0 = Profiles)
+  prof = plot.getProfileWindow()     # window with the profiles
+  prof.getAllCurves()                # profile curves
+
+Crop (it modifies the data, until reset):
+  items[0].plot(crop=(x1, y1, x2, y2))
+  rd.reset_crop()
+"""
 
 
 class RixsAppWindow(qt.QMainWindow):
@@ -35,9 +60,6 @@ class RixsAppWindow(qt.QMainWindow):
             self.setWindowTitle('RIXS_VIEW')
 
             # TODO: Add icon to the application
-            #ico = qt.QIcon(os.path.join(_resourcesPath, "logo",
-            #                            "xraysloth_logo_04.svg"))
-            #self.setWindowIcon(ico)
 
         #: IPython kernel status
         self._with_ipykernel = with_ipykernel
@@ -79,12 +101,15 @@ class RixsAppWindow(qt.QMainWindow):
         #: Plots update
         self._model.dataChanged.connect(self.updatePlot)
         self._plotArea.changed.connect(self.updateModel)
+        # new items need to know the available plot windows
+        self._model.rowsInserted.connect(self.updateModel)
 
         #: Console
         if self._with_ipykernel:
             # Initialize internal ipykernel
             self._ipykernel = InternalIPyKernel()
             self._ipykernel.init_kernel(backend='qt')
+            self._ipykernel.set_banner(CONSOLE_BANNER)
             self._ipykernel.add_to_namespace('view', self._view)
             self._ipykernel.add_to_namespace('model', self._model)
             self._ipykernel.add_to_namespace('plot', self._plotArea)
@@ -94,7 +119,7 @@ class RixsAppWindow(qt.QMainWindow):
         else:
             self._ipykernel = None
 
-    def updateModel(self):
+    def updateModel(self, *args) -> None:
         plotWindows = self._plotArea.plotWindows()
         for item in self._view.rixsItems():
             item.plotWindows = plotWindows
@@ -113,6 +138,8 @@ class RixsAppWindow(qt.QMainWindow):
             return
 
         item = topLeftItem
+        if not isinstance(item, RixsItem):
+            return
         plotWindows = self._plotArea.plotWindows()
 
         if item.isChecked:
@@ -121,16 +148,13 @@ class RixsAppWindow(qt.QMainWindow):
                 return
 
         for plotWindow in plotWindows:
-            plotWindow.remove(item.legend)
-            if not plotWindow.getItems():
+            # leave the windows showing another item (or the profiles) untouched
+            if (isinstance(plotWindow, Plot2D)
+                    and plotWindow.getImage(item.imageLegend) is not None):
                 plotWindow.reset()
-            else:
-                plotWindow.statusBar().clearMessage()
 
-        rixsItems = self._view.rixsItems()
-        if item.isChecked:
-            if item in list(rixsItems) and isinstance(item, RixsItem):
-                item.plot()
+        if item.isChecked and item in list(self._view.rixsItems()):
+            item.plot()
 
     def showEvent(self, event):
         self.loadSettings()
@@ -139,6 +163,8 @@ class RixsAppWindow(qt.QMainWindow):
     def closeEvent(self, event):
         self.saveSettings()
         super(RixsAppWindow, self).closeEvent(event)
+        if self._ipykernel is not None:
+            self._ipykernel.stop()
 
     def loadSettings(self):
         """TODO"""
@@ -180,9 +206,7 @@ class RixsAppWindow(qt.QMainWindow):
         self._addMenuAction(self._menuConsole, self._newConsoleAction)
 
     def onClose(self):
-        if self._ipykernel is not None:
-            self._ipykernel.cleanup_consoles()
-        self.closeEvent(quit())
+        self.close()
 
 
 def main():

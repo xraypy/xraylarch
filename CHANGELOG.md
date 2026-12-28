@@ -6,6 +6,50 @@ The GitHub Release Notes will also be useful
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
+## [2026.4.0 - not released yet]
+
+### Larix
+- add a browser for FeffDB, a database of Feff paths (work in progress), to
+  import paths for Feff fitting
+- EXAFS: background subtraction can use a chi(k) standard, from another group
+  or from a FeffDB path
+- Feff fitting: better reports for fits from saved sessions, fix saving of
+  fit results
+- curve fitting: show full fit report, fix "Update Model"
+- fix merged groups overwriting existing groups with the same name
+- tables and results pages resize with the window
+- limit list of recent sessions to 25
+
+### Other GUIs
+- qtrixs: make it work again with silx 3 and PyQt6, add help message in the
+  console. This is a temporary fix, waiting for a full refactoring
+
+### Library
+- `autobk`: add `std_feffpath` option, refine amplitude and energy shift of
+  the chi(k) standard
+- `feffpath`: read paths from FeffDB with `feffdb[id_or_label]`, raise
+  `ValueError` if the path is not found
+- `energy_align`: use the better algorithm from Larix, fix the default fit
+  range that was missing the edge
+- `fluo_corr`: normalize with the same pre-edge ranges and e0 as the group
+- `rebin_xafs`: much faster, with identical results
+- XRF: fix ROI net counts, background was subtracted for one channel less
+- fix reading old `gse_escan` XAFS files
+- fix import errors when pyepics is not installed
+- remove `larch.datagroups` and the references to `sloth`
+
+### Docs/Examples
+- docs and examples use more Python and less Larch language
+- add examples using FeffDB for `feffpath` and `autobk`
+- add RIXS data of GaMnN, used by the RIXS Jupyter notebook
+
+### Project
+- add AI policy and pull request template
+- drop `tomli` and `tomli_w` dependencies, remove usage of `six`
+- no more desktop shortcuts for the old Larch CLI and GUI
+- configure `ruff` and `mypy`, add more tests
+
+
 ## [2026.3.1 - 2026-08-15]
 
 ### Project
