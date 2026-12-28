@@ -39,7 +39,6 @@ def rixs() -> RixsData:
     data.sample_name = "test"
     data._x, data._y = ene_in.ravel(), ene_out.ravel()
     data._z = np.exp(-((data._x - 7114) / 4)**2 - ((data._y - 6400) / 3)**2)
-    data.ene_in_label, data.ene_out_label, data.ene_et_label = "in", "out", "et"
     data.grid_rixs_from_col(ene_grid=0.5)
     return data
 

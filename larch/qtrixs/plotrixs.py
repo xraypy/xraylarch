@@ -19,7 +19,7 @@ from larch.qtlib.plot2D import Plot2D
 from .profiletoolbar import (_DEFAULT_OVERLAY_COLORS, RixsProfileToolBar)
 from .view import RixsListView
 from .model import RixsListModel
-from .items import getRixsTitle
+from .items import (ENE_ET_LABEL, ENE_IN_LABEL, ENE_OUT_LABEL, getRixsTitle)
 
 _logger = getLogger("larch.qtrixs.plotrixs")
 
@@ -246,15 +246,15 @@ class RixsMainWindow(qt.QMainWindow):
         """Plot rixs plane (full or cropped, see RixsData.crop)"""
         pw.addImage(rd.rixs_map, x=rd.ene_in, y=rd.ene_out,
                     title=getRixsTitle(rd),
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_out_label)
+                    xlabel=ENE_IN_LABEL,
+                    ylabel=ENE_OUT_LABEL)
 
     def _plot_rixs_et(self, rd: RixsData, pw: RixsPlot2D) -> None:
         """Plot rixs_et plane (full or cropped, see RixsData.crop)"""
         pw.addImage(rd.rixs_et_map, x=rd.ene_in, y=rd.ene_et,
                     title=getRixsTitle(rd),
-                    xlabel=rd.ene_in_label,
-                    ylabel=rd.ene_et_label)
+                    xlabel=ENE_IN_LABEL,
+                    ylabel=ENE_ET_LABEL)
 
     def plot(self, dataIndex, plotIndex,
              crop=False, rixs_et=False,

@@ -8,6 +8,11 @@ from larch.io.rixsdata import RixsData
 from larch.qtlib.items import TreeItem
 from larch.qtlib.plot2D import Plot2D
 
+#: axes labels, as in larch.plot.plot_rixsdata
+ENE_IN_LABEL: str = "Incoming energy (eV)"
+ENE_OUT_LABEL: str = "Emitted energy (eV)"
+ENE_ET_LABEL: str = "Energy transfer (eV)"
+
 
 def getRixsTitle(data: RixsData) -> str:
     """Plot title: the sample name, plus the crop area if the data are cropped"""
@@ -109,8 +114,8 @@ class RixsItem(TreeItem):
                             x=self._data.ene_in,
                             y=self._data.ene_out,
                             title=getRixsTitle(self._data),
-                            xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_out_label,
+                            xlabel=ENE_IN_LABEL,
+                            ylabel=ENE_OUT_LABEL,
                             legend=self.imageLegend)
 
     def _plot_rixs_et(self, plotWindow: Plot2D) -> None:
@@ -119,8 +124,8 @@ class RixsItem(TreeItem):
                             x=self._data.ene_in,
                             y=self._data.ene_et,
                             title=getRixsTitle(self._data),
-                            xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_et_label,
+                            xlabel=ENE_IN_LABEL,
+                            ylabel=ENE_ET_LABEL,
                             legend=self.imageLegend)
 
     def plot(self, crop=False, rixs_et=False, nlevels=50):
