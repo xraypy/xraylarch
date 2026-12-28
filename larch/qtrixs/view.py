@@ -9,7 +9,10 @@ from silx.gui import qt
 from larch.qtlib.view import TreeView
 from larch.utils import get_cwd
 from larch.io.rixsdata import RixsData
+from larch.utils.logging import getLogger
 from .items import RixsItem
+
+_logger = getLogger("larch.qtrixs.view")
 
 
 class RixsTreeView(TreeView):
@@ -25,8 +28,7 @@ class RixsTreeView(TreeView):
         if not paths:
             return
 
-        parent = self.selectionModel().selectedRows().pop()
-        parentItem = self.model().itemFromIndex(parent)
+        parentItem = self._loadParentItem()
         for path in paths:
             self.addFile(path, parentItem)
 
@@ -34,14 +36,17 @@ class RixsTreeView(TreeView):
         if path is None:
             return
 
-        # Add the file to the last added experiment item.
         if parentItem is None:
-            parentItem = self.model().rootItem.lastChild()
+            parentItem = self._loadParentItem()
 
         try:
             rdata = RixsData()
             rdata.load_from_h5(path)
         except Exception:
+            _logger.error("Cannot load %s", path, exc_info=True)
+            return
+        if rdata.rixs_map is None:
+            _logger.error("No RIXS data loaded from %s", path)
             return
 
         # Create a tree item for the file and add it to the experiment item.

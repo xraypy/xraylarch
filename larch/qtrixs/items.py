@@ -66,6 +66,11 @@ class RixsItem(TreeItem):
         else:
             self.currentPlotWindow = self.plotWindows[self._currentPlotWindowIndex] # noqa
 
+    @property
+    def imageLegend(self) -> str:
+        """Legend of the image in the plot, unique also for items with equal names"""
+        return f"{self.legend} [{id(self):x}]"
+
     def _rixsPlotWindows(self) -> list[Plot2D]:
         """Plot windows where a RIXS plane can be shown (not the 1D profiles)"""
         return [pw for pw in self.plotWindows or [] if isinstance(pw, Plot2D)]
@@ -100,7 +105,8 @@ class RixsItem(TreeItem):
                             y=self._data.ene_out,
                             title=getRixsTitle(self._data),
                             xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_out_label)
+                            ylabel=self._data.ene_out_label,
+                            legend=self.imageLegend)
 
     def _plot_rixs_et(self, plotWindow: Plot2D) -> None:
         """Plot rixs_et plane (full or cropped, see RixsData.crop)"""
@@ -109,7 +115,8 @@ class RixsItem(TreeItem):
                             y=self._data.ene_et,
                             title=getRixsTitle(self._data),
                             xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_et_label)
+                            ylabel=self._data.ene_et_label,
+                            legend=self.imageLegend)
 
     def plot(self, crop=False, rixs_et=False, nlevels=50):
         """Data plotter"""

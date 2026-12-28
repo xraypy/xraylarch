@@ -9,7 +9,8 @@ import os
 from silx.gui import qt
 import silx.io
 
-from .items import (ExperimentItem,
+from .items import (TreeItem,
+                    ExperimentItem,
                     GroupItem,
                     FileItem,
                     ScanItem)
@@ -104,8 +105,8 @@ class TreeView(qt.QTreeView):
             action = qt.QAction('Add Group', self, triggered=self.addGroup)
             menu.addAction(action)
 
-            action = qt.QAction('Load Files', self, triggered=self.loadFiles)
-            menu.addAction(action)
+        action = qt.QAction('Load Files', self, triggered=self.loadFiles)
+        menu.addAction(action)
 
         # If there are selected indexes, they can be removed or checked.
         if self.selectedIndexes():
@@ -131,6 +132,16 @@ class TreeView(qt.QTreeView):
 
         menu.exec_(self.mapToGlobal(position))
 
+    def _loadParentItem(self) -> TreeItem:
+        """Item where to load files: selected experiment/group or root item"""
+        for index in self.selectionModel().selectedRows():
+            item = self.model().itemFromIndex(index)
+            while item is not None:
+                if isinstance(item, (ExperimentItem, GroupItem)):
+                    return item
+                item = item.parentItem
+        return self.model().rootItem
+
     def loadFiles(self):
         paths, _ = qt.QFileDialog.getOpenFileNames(
             self, 'Select Files to Load', get_cwd(),
@@ -139,8 +150,7 @@ class TreeView(qt.QTreeView):
         if not paths:
             return
 
-        parent = self.selectionModel().selectedRows().pop()
-        parentItem = self.model().itemFromIndex(parent)
+        parentItem = self._loadParentItem()
         for path in paths:
             self.addFile(path, parentItem)
 

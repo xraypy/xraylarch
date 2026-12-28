@@ -27,6 +27,21 @@ class InternalIPyKernel(object):
         self.namespace = self.kernel.shell.user_ns
         self.add_to_namespace('kernel', self.kernel)
 
+    def start(self) -> None:
+        """Start the kernel: runs also the Qt event loop, blocks until stop()"""
+        self.kernel.start()
+
+    def stop(self) -> None:
+        """Close the consoles and stop the kernel, start() then returns"""
+        from silx.gui import qt
+        self.cleanup_consoles()
+        io_loop = getattr(self.kernel, 'io_loop', None)
+        if io_loop is None:  # not started
+            return
+        self.kernel.kernel.eventloop = None  # do not enter the Qt loop again
+        io_loop.stop()
+        qt.QApplication.exit(0)
+
     def print_namespace(self, evt=None):
         print("\n***Variables in User namespace***")
         for k, v in self.namespace.items():
@@ -45,3 +60,4 @@ class InternalIPyKernel(object):
     def cleanup_consoles(self):
         for c in self.consoles:
             c.kill()
+        self.consoles = []

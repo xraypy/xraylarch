@@ -32,10 +32,6 @@ def mainQtApp(options):
     import silx.utils.files
     from silx.gui import qt
 
-    # Make sure matplotlib is configured
-    # Needed for Debian 8: compatibility between Qt4/Qt5 and old matplotlib
-    from silx.gui.plot import matplotlib
-
     _logger.info('Starting application')
     app = qt.QApplication([])
     qt.QLocale.setDefault(qt.QLocale.c())
@@ -62,14 +58,13 @@ def mainQtApp(options):
     _logger.info('Finished initialization')
 
     # Very important, IPython-specific step: this gets GUI event loop
-    # integration going, and it replaces calling app.exec_()
+    # integration going, and it replaces calling app.exec_(). It returns when
+    # the window is closed.
     _logger.info('Starting the IPython kernel')
-    window._ipykernel.kernel.start()
+    window._ipykernel.start()
 
-    result = app.exec_()
     # remove ending warnings relative to QTimer
     app.deleteLater()
-    return result
 
 
 def main(argv):
