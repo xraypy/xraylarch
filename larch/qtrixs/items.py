@@ -4,7 +4,17 @@
 RIXS items
 """
 from silx.gui import qt
+from larch.io.rixsdata import RixsData
 from larch.qtlib.items import TreeItem
+from larch.qtlib.plot2D import Plot2D
+
+
+def getRixsTitle(data: RixsData) -> str:
+    """Plot title: the sample name, plus the crop area if the data are cropped"""
+    crop_area = getattr(data, '_crop_area', None)
+    if crop_area is None:
+        return data.sample_name
+    return f"{data.sample_name} [CROP: {crop_area}]"
 
 
 class RixsItem(TreeItem):
@@ -28,10 +38,8 @@ class RixsItem(TreeItem):
 
     def setData(self, column, name, value, role):
         if role == qt.Qt.CheckStateRole:
-            if value == qt.Qt.Checked:
-                self.isChecked = True
-            else:
-                self.isChecked = False
+            # the views give an int, not equal to the enum with PyQt6
+            self.isChecked = qt.Qt.CheckState(value) == qt.Qt.Checked
             return True
         return super(RixsItem, self).setData(column, name, value, role)
 
@@ -58,17 +66,15 @@ class RixsItem(TreeItem):
         else:
             self.currentPlotWindow = self.plotWindows[self._currentPlotWindowIndex] # noqa
 
+    def _rixsPlotWindows(self) -> list[Plot2D]:
+        """Plot windows where a RIXS plane can be shown (not the 1D profiles)"""
+        return [pw for pw in self.plotWindows or [] if isinstance(pw, Plot2D)]
+
     @property
-    def currentPlotWindow(self):
-        if self._currentPlotWindow is None:
-            if self.plotWindows:
-                self._currentPlotWindow = self.plotWindows[0]
-        else:
-            if self._currentPlotWindow not in self.plotWindows:
-                if self.plotWindows:
-                    self._currentPlotWindow = self.plotWindows[0]
-                else:
-                    self._currentPlotWindow = None
+    def currentPlotWindow(self) -> Plot2D | None:
+        plotWindows = self._rixsPlotWindows()
+        if self._currentPlotWindow not in plotWindows:
+            self._currentPlotWindow = plotWindows[0] if plotWindows else None
         return self._currentPlotWindow
 
     @currentPlotWindow.setter
@@ -76,12 +82,8 @@ class RixsItem(TreeItem):
         self._currentPlotWindow = value
 
     @property
-    def plotWindowsIndexes(self):
-        indexes = list()
-        if self.plotWindows is not None:
-            for index, _ in enumerate(self.plotWindows):
-                indexes.append(str(index))
-        return indexes
+    def plotWindowsIndexes(self) -> list[str]:
+        return [str(pw.index()) for pw in self._rixsPlotWindows()]
 
     @property
     def plotWindows(self):
@@ -91,61 +93,35 @@ class RixsItem(TreeItem):
     def plotWindows(self, value):
         self._plotWindows = value
 
-    def _plot_rixs(self, plotWindow):
-        """Plot rixs full plane"""
+    def _plot_rixs(self, plotWindow: Plot2D) -> None:
+        """Plot rixs plane (full or cropped, see RixsData.crop)"""
         plotWindow.addImage(self._data.rixs_map,
                             x=self._data.ene_in,
                             y=self._data.ene_out,
-                            title=self._data.sample_name,
+                            title=getRixsTitle(self._data),
                             xlabel=self._data.ene_in_label,
                             ylabel=self._data.ene_out_label)
 
-    def _plot_rixs_et(self, plotWindow):
-        """Plot rixs_et full plane"""
+    def _plot_rixs_et(self, plotWindow: Plot2D) -> None:
+        """Plot rixs_et plane (full or cropped, see RixsData.crop)"""
         plotWindow.addImage(self._data.rixs_et_map,
                             x=self._data.ene_in,
                             y=self._data.ene_et,
-                            title=self._data.sample_name,
-                            xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_et_label)
-
-    def _plot_rixs_crop(self, plotWindow):
-        """Plot rixs_et crop_area plane"""
-        _title = f"{self._data.sample_name} [CROP: {self._data._crop_area}]"
-        plotWindow.addImage(self._data.rixs_map_crop,
-                            x=self._data.ene_in_crop,
-                            y=self._data.ene_out_crop,
-                            title=_title,
-                            xlabel=self._data.ene_in_label,
-                            ylabel=self._data.ene_out_label)
-
-    def _plot_rixs_et_crop(self, plotWindow):
-        """Plot rixs_et crop_area plane"""
-        _title = f"{self._data.sample_name} [CROP: {self._data._crop_area}]"
-        plotWindow.addImage(self._data.rixs_et_map_crop,
-                            x=self._data.ene_in_crop,
-                            y=self._data.ene_et_crop,
-                            title=_title,
+                            title=getRixsTitle(self._data),
                             xlabel=self._data.ene_in_label,
                             ylabel=self._data.ene_et_label)
 
     def plot(self, crop=False, rixs_et=False, nlevels=50):
         """Data plotter"""
-        plotter = self.currentPlotWindow()
+        plotter = self.currentPlotWindow
         if plotter is None:
             return
         plotter.reset()
         if type(crop) is tuple:
             self._data.crop(crop)
-        if crop:
-            if rixs_et:
-                self._plot_rixs_et_crop(plotter)
-            else:
-                self._plot_rixs_crop(plotter)
+        if rixs_et:
+            self._plot_rixs_et(plotter)
         else:
-            if rixs_et:
-                self._plot_rixs_et(plotter)
-            else:
-                self._plot_rixs_et(plotter)
+            self._plot_rixs(plotter)
         plotter.addContours(nlevels)
         plotter.show()

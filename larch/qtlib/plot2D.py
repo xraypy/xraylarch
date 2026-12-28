@@ -143,7 +143,7 @@ class Plot2D(silxPlot2D):
                 self._ms = None
         else:
             self._ms = None
-        imgmin, imgmax = image.min(), image.max()
+        imgmin, imgmax = np.nanmin(image), np.nanmax(image)
         delta = (imgmax - imgmin) / nlevels
         values = np.arange(imgmin, imgmax, delta)
         self._drawContours(values, **draw_kwars)
@@ -203,9 +203,9 @@ class Plot2D(silxPlot2D):
             self._ylabel = ylabel
             self.setGraphYLabel(ylabel)
         if (vmin is None):
-            vmin = self._image.min()
+            vmin = np.nanmin(self._image)
         if (vmax is None):
-            vmax = self._image.max()
+            vmax = np.nanmax(self._image)
         self.getDefaultColormap().setVRange(vmin, vmax)
         return super(Plot2D, self).addImage(data, origin=self._origin,
                                             scale=self._scale,

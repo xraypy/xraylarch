@@ -12,7 +12,7 @@ shared 1D plot, each one with its own color (the same color is used for the
 ROI drawn on the 2D plot).
 """
 import weakref
-from itertools import cycle
+from itertools import count, cycle
 from collections.abc import Iterator
 from typing import Any
 
@@ -29,6 +29,10 @@ _DEFAULT_OVERLAY_COLORS = cycle(['#1F77B4', '#AEC7E8', '#FF7F0E', '#FFBB78',
                                  '#9467BD', '#C5B0D5', '#8C564B', '#C49C94',
                                  '#E377C2', '#F7B6D2', '#7F7F7F', '#C7C7C7',
                                  '#BCBD22', '#DBDB8D', '#17BECF', '#9EDAE5'])
+
+#: numbering shared by all the profile managers: the legends must be unique
+#: because the profiles of several RIXS planes are drawn in the same 1D plot
+_PROFILE_NUMBERS: Iterator[int] = count(1)
 
 
 class _OverlayProfile(qt.QObject):
@@ -69,6 +73,7 @@ class _OverlayProfile(qt.QObject):
         plot = self._plotRef()
         if plot is None:
             return
+        isNew = not self._legends
         self._removeCurves(plot)
         if data is None:
             return
@@ -86,7 +91,9 @@ class _OverlayProfile(qt.QObject):
             plot.addCurve(data.coords, profile, legend=legend,
                           color=self._color, resetzoom=False)
             self._legends.append(legend)
-        plot.resetZoom()
+        if isNew:
+            # keep the user zoom when an existing profile is updated
+            plot.resetZoom()
 
 
 class _RixsProfileManager(manager.ProfileManager):
@@ -100,7 +107,6 @@ class _RixsProfileManager(manager.ProfileManager):
         self._overlayColors: Iterator[str] = overlayColors
         self._roiColors: weakref.WeakKeyDictionary[Any, str] = (
             weakref.WeakKeyDictionary())
-        self._nProfiles: int = 0
 
     def setProfileWindow(self, profileWindow: Any) -> None:
         """Compatibility with ProfileToolBar: the profile plot is given at init"""
@@ -123,9 +129,8 @@ class _RixsProfileManager(manager.ProfileManager):
             self._updateRoiColor(roi)
 
     def createProfileWindow(self, plot: Any, roi: Any) -> _OverlayProfile:
-        self._nProfiles += 1
         plotTitle = plot.getGraphTitle() or "RIXS"
-        legend = f"{plotTitle}: profile {self._nProfiles}"
+        legend = f"{plotTitle}: profile {next(_PROFILE_NUMBERS)}"
         return _OverlayProfile(self._profilePlot, legend, self._roiColor(roi))
 
     def initProfileWindow(self, profileWindow: Any, roi: Any) -> None:
