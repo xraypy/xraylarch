@@ -17,6 +17,30 @@ from .view import RixsTreeView as RixsView
 from .model import RixsTreeModel as RixsModel
 from .items import RixsItem
 
+#: message shown when a console connected to the application starts
+CONSOLE_BANNER: str = """\
+RIXS_VIEW: objects available in this console
+  view   list of the loaded data (left panel)
+  model  data model behind the view
+  plot   plot area
+
+Data (load some files first):
+  items = list(view.rixsItems())     # all the loaded items
+  rd = items[0].rixsData             # RixsData container of the first item
+  rd.ene_in, rd.ene_out, rd.rixs_map # RIXS plane
+  rd.ene_et, rd.rixs_et_map          # energy transfer plane
+
+Plots:
+  items[0].plot(rixs_et=True)        # plot an item; options: crop, rixs_et, nlevels
+  pw = plot.getPlotWindow(1)         # plot window by its number (0 = Profiles)
+  prof = plot.getProfileWindow()     # window with the profiles
+  prof.getAllCurves()                # profile curves
+
+Crop (it modifies the data, until reset):
+  items[0].plot(crop=(x1, y1, x2, y2))
+  rd.reset_crop()
+"""
+
 
 class RixsAppWindow(qt.QMainWindow):
     """MainWindow may also behave as widget"""
@@ -85,6 +109,7 @@ class RixsAppWindow(qt.QMainWindow):
             # Initialize internal ipykernel
             self._ipykernel = InternalIPyKernel()
             self._ipykernel.init_kernel(backend='qt')
+            self._ipykernel.set_banner(CONSOLE_BANNER)
             self._ipykernel.add_to_namespace('view', self._view)
             self._ipykernel.add_to_namespace('model', self._model)
             self._ipykernel.add_to_namespace('plot', self._plotArea)

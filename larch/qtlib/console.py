@@ -6,6 +6,7 @@
 """
 from __future__ import absolute_import, division
 import sys
+import warnings
 from ipykernel import connect_qtconsole
 from ipykernel.kernelapp import IPKernelApp
 
@@ -19,6 +20,11 @@ class InternalIPyKernel(object):
 
         self.kernel = IPKernelApp.instance()
         self.kernel.initialize(_optslist)
+
+        # internal to ipykernel, otherwise printed in the console at startup
+        warnings.filterwarnings('ignore', category=PendingDeprecationWarning,
+                                message='For consistency across implementations',
+                                module=r'ipykernel\.kernelbase')
 
         # To create and track active qt consoles
         self.consoles = []
@@ -53,9 +59,13 @@ class InternalIPyKernel(object):
         """Extend kernel namespace."""
         self.namespace[namestr] = nameobj
 
+    def set_banner(self, text: str) -> None:
+        """Set the message shown, after the IPython one, when a console starts"""
+        self.kernel.shell.banner2 = text
+
     def new_qt_console(self):
         """Start a new qtconsole connected to our kernel."""
-        self.consoles.append(connect_qtconsole(self.kernel.abs_connection_file, profile=self.kernel.profile))
+        self.consoles.append(connect_qtconsole(self.kernel.abs_connection_file))
 
     def cleanup_consoles(self):
         for c in self.consoles:

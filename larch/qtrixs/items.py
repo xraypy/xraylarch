@@ -67,6 +67,11 @@ class RixsItem(TreeItem):
             self.currentPlotWindow = self.plotWindows[self._currentPlotWindowIndex] # noqa
 
     @property
+    def rixsData(self) -> RixsData:
+        """RIXS data container"""
+        return self._data
+
+    @property
     def imageLegend(self) -> str:
         """Legend of the image in the plot, unique also for items with equal names"""
         return f"{self.legend} [{id(self):x}]"
